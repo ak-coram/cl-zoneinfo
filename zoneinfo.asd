@@ -24,7 +24,8 @@
   :depends-on (#:dexador
                #:zip
                #:zoneinfo/parser)
-  :components ((:file "zoneinfo-dist"))
+  :serial t
+  :components ((:file "zoneinfo-rules-compiler") (:file "zoneinfo-dist"))
   :build-operation "program-op"
   :build-pathname "make-zoneinfo-dist"
   :entry-point "zoneinfo-dist:make-dist")

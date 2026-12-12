@@ -33,33 +33,25 @@
             ((numberp hours) hours)
             ((string= hours "-") 0)))))
 
-(defrule hours-and-minutes (and integer #\: integer)
-  (:destructure (hours colon minutes)
-    (declare (ignore colon))
-    (if (minusp hours)
-        (list hours (- minutes))
-        (list hours minutes))))
+(defrule unsigned-digits (+ digit)
+  (:lambda (digits) (text digits)))
 
-(defrule hours-minutes-and-seconds (and integer #\: integer #\: integer)
-  (:destructure (hours c1 minutes c2 seconds)
-    (declare (ignore c1 c2))
-    (if (minusp hours)
-        (list hours (- minutes) (- seconds))
-        (list hours minutes seconds))))
+(defrule clock-components
+    (and (? (or #\+ #\-)) unsigned-digits #\: unsigned-digits
+         (? (and #\: unsigned-digits (? (and #\. unsigned-digits)))))
+  (:destructure (sign hours colon minutes (&optional colon2 seconds fraction))
+    (declare (ignore colon colon2))
+    (let ((multiplier (if (string= sign "-") -1 1)))
+      (mapcar (lambda (value) (* multiplier value))
+              (list* (parse-integer hours) (parse-integer minutes)
+                     (when seconds
+                       (list (+ (parse-integer seconds)
+                                (if fraction
+                                    (/ (parse-integer (second fraction))
+                                       (expt 10 (length (second fraction))))
+                                    0)))))))))
 
-(defrule hours-minutes-and-fractional-seconds
-    (and integer #\: integer #\: integer #\. integer)
-  (:destructure (hours c1 minutes c2 seconds dot fraction)
-    (declare (ignore c1 c2 dot))
-    (let ((total-seconds (+ seconds (/ fraction
-                                       (expt 10 (ceiling (log fraction 10)))))))
-      (if (minusp hours)
-          (list hours (- minutes) (- total-seconds))
-          (list hours minutes total-seconds)))))
-
-(defrule time-of-day (and (or hours-minutes-and-fractional-seconds
-                              hours-minutes-and-seconds
-                              hours-and-minutes
+(defrule time-of-day (and (or clock-components
                               hours)
                           (? (or #\w #\s #\u #\g #\z)))
   (:destructure (time type)
@@ -72,9 +64,7 @@
             ("z" 'universal-time))
           time)))
 
-(defrule save (and (or hours-minutes-and-fractional-seconds
-                       hours-minutes-and-seconds
-                       hours-and-minutes
+(defrule save (and (or clock-components
                        hours)
                    (? (or #\s #\d)))
   (:destructure (time type)

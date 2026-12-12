@@ -71,4 +71,5 @@
                                                                 name))
                                  dist-dir
                                  name)
-              :do (format t "DONE~%")))))
+              :do (format t "DONE~%")))
+    (zoneinfo-rules-compiler:write-zone-rules dist-dir (get-tz-release-tag system))))

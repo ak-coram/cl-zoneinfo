@@ -165,3 +165,17 @@ When a zoneinfo-dist is available, the zoneinfo system can be loaded:
 - Released under the MIT License
 - [[https://developercertificate.org/][Developer Certificate of Origin]]
 - [[https://commons.wikimedia.org/wiki/File:%ED%98%BC%EC%9D%BC%EA%B0%95%EB%A6%AC%EC%97%AD%EB%8C%80%EA%B5%AD%EB%8F%84%EC%A7%80%EB%8F%84_(%EA%B7%9C%EC%9E%A5%EA%B0%81_%EC%86%8C%EC%9E%A5%EB%B3%B8).jpg][Source]] for README photo
+
+** Compiled zone rules
+
+=make-dist= also generates =zoneinfo-dist/zone-rules.sexp= from the parsed
+IANA records. The =:backward= profile includes the main geographic sources,
+=etcetera=, =factory= and =backward=. The alternative =backzone= histories
+are excluded. The build contains only Common Lisp code.
+
+=(zoneinfo:read-zone-rules-bundle)= opens a snapshot. =bundle-version=,
+=bundle-profile= and =bundle-zone-ids= report its metadata. =bundle-rule= accepts the bundle and ID and returns a shared Lisp record of
+standard transition epochs and offsets, wall transition epochs and offsets,
+and annual recurrence descriptions. Offset vectors begin with the offset
+preceding their first transition. Each record in the file lists its IDs,
+including aliases.
